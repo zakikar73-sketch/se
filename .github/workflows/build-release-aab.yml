@@ -1,0 +1,65 @@
+name: Build Google Play Bundle (.aab)
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: aab-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  bundle:
+    name: Build Release AAB (Kotlin+XML)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Gradle 8.10.2
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+          cache-read-only: false
+
+      - name: Build Release App Bundle (.aab)
+        run: gradle :app:bundleRelease --no-daemon --build-cache --parallel --stacktrace
+
+      - name: Optional Sign AAB with GitHub Secrets
+        env:
+          KEYSTORE_B64: ${{ secrets.PLAY_KEYSTORE_BASE64 }}
+          STORE_PASS: ${{ secrets.PLAY_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.PLAY_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.PLAY_KEY_PASSWORD }}
+        run: |
+          set -e
+          SRC=$(ls app/build/outputs/bundle/release/*.aab | head -n 1)
+          cp "$SRC" "modernestore-release.aab"
+          if [ -n "$KEYSTORE_B64" ] && [ -n "$STORE_PASS" ] && [ -n "$KEY_ALIAS" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > upload-keystore.jks
+            jarsigner -sigalg SHA256withRSA -digestalg SHA-256 \
+              -keystore upload-keystore.jks \
+              -storepass "$STORE_PASS" \
+              -keypass "${KEY_PASS:-$STORE_PASS}" \
+              "modernestore-release.aab" "$KEY_ALIAS"
+            rm -f upload-keystore.jks
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Unsigned AAB generated (add PLAY_KEYSTORE_BASE64, PLAY_STORE_PASSWORD, PLAY_KEY_ALIAS secrets to sign for Play Console)."
+          fi
+
+      - name: Upload AAB artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: modernestore-release-aab
+          path: modernestore-release.aab
+          retention-days: 30

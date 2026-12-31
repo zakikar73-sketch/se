@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ModerneStore</string>
+    <string name="nav_home">الرئيسية</string>
+    <string name="nav_categories">التصنيفات</string>
+    <string name="nav_search">البحث</string>
+    <string name="nav_cart">السلة</string>
+    <string name="search_hint">ابحث عن منتج عصري...</string>
+    <string name="categories_title">التصنيفات</string>
+    <string name="cart_title">سلة التسوق</string>
+    <string name="checkout">إتمام الطلب</string>
+    <string name="total">المجموع الكلي:</string>
+    <string name="add_to_cart">إضافة إلى السلة</string>
+    <string name="product_details">تفاصيل المنتج</string>
+    <string name="empty_cart">سلة التسوق فارغة</string>
+    <string name="order_success">تم إتمام الطلب بنجاح!</string>
+    <string name="currency"> ر.س</string>
+    <string name="product_image_desc">Product image desc</string>
+    <string name="appbar_scrolling_view_behavior">Appbar scrolling view behavior</string>
+    <string name="description_title">Description title</string>
+    <string name="empty_cart_desc">Empty cart desc</string>
+    <string name="empty_cart_message">Empty cart message</string>
+    <string name="total_amount">Total amount</string>
+    <string name="checkout_button">Checkout button</string>
+    <string name="total_label">Total label</string>
+</resources>
